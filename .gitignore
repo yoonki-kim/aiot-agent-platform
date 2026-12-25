@@ -1,0 +1,35 @@
+# Secrets & local environment
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# ESP-IDF / PlatformIO / Build outputs
+build/
+.pio/
+managed_components/
+sdkconfig.old
+*.bin
+*.elf
+*.map
+
+# Node / Python
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+dist/
+
+# Hardware / KiCad temp files
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*-backups/
+fp-info-cache
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
