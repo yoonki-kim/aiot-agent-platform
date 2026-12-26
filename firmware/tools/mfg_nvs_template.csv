@@ -1,0 +1,8 @@
+key,type,encoding,value
+mfg,namespace,,
+device_id,data,string,esp32c6-mini-000000
+cert_pem,data,string,<REPLACE_WITH_DEVICE_CLIENT_CERT_PEM>
+key_pem,data,string,<REPLACE_WITH_DEVICE_PRIVATE_KEY_PEM>
+root_ca_pem,data,string,<REPLACE_WITH_PLATFORM_ROOT_CA_PEM>
+claim_secret,data,string,<REPLACE_WITH_32_BYTE_HEX_CLAIM_SECRET>
+profile_pubkey,data,string,<REPLACE_WITH_32_BYTE_HEX_ED25519_PUBKEY>

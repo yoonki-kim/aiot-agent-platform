@@ -24,11 +24,20 @@ aiot-agent-platform/
 │   ├── project_status.md               # Project status summary & quantitative margins
 │   ├── session_history.md              # Session work log (newest-first)
 │   └── images/                         # Diagrams & demo media
-├── firmware/
+├── firmware/                           # Standard ESP-IDF v5.5 project root (single generic base firmware)
+│   ├── CMakeLists.txt
+│   ├── partitions.csv                  # 4 MB custom A/B OTA partition table
+│   ├── sdkconfig.defaults              # Chip-agnostic defaults
+│   ├── sdkconfig.defaults.esp32c6      # ESP32-C6 target defaults
+│   ├── main/                           # app_main.c (safe OFF boot, fallback profile, TWDT)
+│   ├── components/                     # Auto-discovered pure C11 core components (aiot_safety/profile/manifest/cmd_router)
+│   ├── tests/                          # Host pure C11 unit tests (no hardware required)
+│   ├── tools/                          # Profile Ed25519 signing & mfg_nvs generation helpers
 │   └── examples/
-│       └── esp32c6_led_dashboard/      # ESP-IDF v5.5 LED dashboard, safety engine & Captive Portal example
+│       └── esp32c6_led_dashboard/      # ESP-IDF v5.5 LED dashboard, safety engine & Captive Portal example (Phase 0 ref)
 ├── cloud/                              # Remote MCP gateway & MQTT bridge reference
-└── hardware/                           # Low-voltage DC reference board specs & JSON profiles
+└── hardware/
+    └── profiles/                       # Signed JSON device profiles (esp32c6_supermini_v1.json)
 ```
 
 ## License

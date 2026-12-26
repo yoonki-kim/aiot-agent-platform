@@ -1,0 +1,11 @@
+# ESP-IDF 4MB Custom Partition Table for AIoT Agent Platform (ESP32-C6 Super Mini)
+# Name,    Type, SubType,  Offset,   Size,     Flags
+nvs,       data, nvs,      0x009000, 0x006000,
+otadata,   data, ota,      0x00F000, 0x002000,
+mfg_nvs,   data, nvs,      0x011000, 0x006000,
+nvs_keys,  data, nvs_keys, 0x017000, 0x001000, encrypted
+profile,   data, spiffs,   0x018000, 0x008000,
+ota_0,     app,  ota_0,    0x020000, 0x1E0000,
+ota_1,     app,  ota_1,    0x200000, 0x1E0000,
+storage,   data, spiffs,   0x3E0000, 0x010000,
+coredump,  data, coredump, 0x3F0000, 0x010000,

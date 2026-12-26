@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "profile_version": "1.0.0",
+  "board": "esp32c6_supermini",
+  "hardware_rev": "esp32c6fh4-4mb",
+  "actuators": [
+    {
+      "id": "status_led",
+      "name": "Onboard Blue LED",
+      "type": "digital_out",
+      "gpio": 15,
+      "active_low": false,
+      "default_state": "OFF",
+      "risk_level": "low",
+      "safety": {
+        "max_duration_sec": 300,
+        "min_cooldown_sec": 1,
+        "daily_max_count": 500
+      }
+    }
+  ],
+  "optional_actuators": [
+    {
+      "id": "rgb_led",
+      "name": "Onboard WS2812B RGB LED",
+      "type": "ws2812",
+      "gpio": 8,
+      "enabled": false,
+      "note": "Disabled in Phase 1 minimal profile; verified on schematic LED1 (0807-WS2812B)"
+    }
+  ],
+  "sensors": [
+    {
+      "id": "soc_temp",
+      "name": "ESP32-C6 Internal Temperature",
+      "type": "internal_temp",
+      "unit": "celsius",
+      "range_min": -10,
+      "range_max": 80,
+      "poll_interval_sec": 30
+    },
+    {
+      "id": "wifi_rssi",
+      "name": "Wi-Fi Signal Strength",
+      "type": "wifi_rssi",
+      "unit": "dBm",
+      "poll_interval_sec": 30
+    },
+    {
+      "id": "sys_health",
+      "name": "System Health Metrics",
+      "type": "system_stats",
+      "metrics": ["uptime_sec", "free_heap_bytes", "largest_block_bytes", "reset_reason"]
+    }
+  ],
+  "signature": {
+    "alg": "Ed25519",
+    "key_id": "aiot-profile-root-v1",
+    "value": "<base64-ed25519-signature-over-canonical-json>"
+  }
+}
