@@ -1,0 +1,62 @@
+menu "AIoT ESP32-C6 LED Dashboard Configuration"
+
+    config AIOT_LED_GPIO
+        int "Status LED GPIO number"
+        default 15
+        range 0 23
+        help
+            GPIO connected to the onboard blue status LED on ESP32-C6 Super Mini (MakerGO).
+            Default is GPIO15.
+
+    config AIOT_LED_ACTIVE_LOW
+        bool "LED is Active LOW"
+        default n
+        help
+            Enable if the LED turns ON when the GPIO output is LOW (0).
+            MakerGO ESP32-C6 Super Mini blue LED (GPIO15) is typically Active HIGH.
+            This setting can also be toggled live from the web dashboard.
+
+    config AIOT_RESET_BUTTON_GPIO
+        int "Wi-Fi Reset Button GPIO (BOOT)"
+        default 9
+        range 0 23
+        help
+            Hold this button LOW for 3 seconds to erase stored Wi-Fi credentials
+            and restart in Captive Portal mode. Default is GPIO9 (BOOT button).
+
+    config AIOT_SAFETY_MAX_DURATION_SEC
+        int "Safety guardrail: max continuous ON duration (seconds)"
+        default 300
+        range 1 3600
+        help
+            Hard firmware upper bound for any single ON command.
+
+    config AIOT_SAFETY_MIN_COOLDOWN_SEC
+        int "Safety guardrail: minimum cooldown after OFF (seconds)"
+        default 1
+        range 0 3600
+        help
+            Minimum wait period between turning OFF and turning ON again.
+
+    config AIOT_SAFETY_DAILY_MAX_COUNT
+        int "Safety guardrail: maximum ON activations per 24h"
+        default 500
+        range 1 10000
+        help
+            Maximum number of ON transitions allowed in any 24-hour window.
+
+    config AIOT_SETUP_AP_SSID
+        string "Captive Portal SoftAP SSID"
+        default "AIoT-C6-Setup"
+        help
+            Open Wi-Fi network name broadcast when no router credentials are saved
+            or initial router connection fails.
+
+    config AIOT_STA_CONNECT_TIMEOUT_SEC
+        int "Wi-Fi STA connection timeout (seconds)"
+        default 15
+        range 5 60
+        help
+            Seconds to wait for router IP assignment during boot or portal setup.
+
+endmenu
