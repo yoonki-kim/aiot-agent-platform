@@ -1,0 +1,71 @@
+# AIoT Agent Platform 프로젝트 현황 요약
+
+* **최종 업데이트 일자:** 2026-12-26
+* **저장소:** `yoonki-kim/aiot-agent-platform` (Apache-2.0 / MIT 공개 오픈소스 코어)
+* **협업 규칙 SSOT:** [AGENTS.md](../AGENTS.md)
+
+---
+
+## 📋 문서 개정/수정 이력 (Revision History)
+
+| 버전 (Rev) | 개정/수정 일자 | 작성자 / 부서 | 주요 변경 내역 (Change Description) |
+| :---: | :---: | :---: | :--- |
+| **Rev 1.0** | 2026-12-26 | AIoT Agent Platform Contributors | • 프로젝트 현황 SSOT 초기화<br/>• ESP32-C6 Super Mini LED 대시보드 검증 펌웨어(빌드/단위테스트 통과) 및 Gemini 제어 가이드 반영<br/>• AI 협업 3-Tier 표준 규칙 적용 기록 |
+
+---
+
+## 1. 프로젝트 개요
+
+* **프로젝트명:** AIoT Agent Platform
+* **핵심 목표:** 별도 스마트홈 허브 없이 저전압 DC IoT 기기를 개인 AI 에이전트(Gemini, Claude, ChatGPT, Antigravity, 로컬 에이전트)에 표준 **Model Context Protocol (MCP)**로 안전하게 연결하는 **오픈소스 허브리스 펌웨어 코어 & Remote MCP 브리지** 구축.
+* **핵심 설계 원칙:**
+  1. **Hubless:** 공유기 직결 Outbound TLS (`MQTT` / `WSS`).
+  2. **Zero-Touch Onboarding:** **Improv Wi-Fi (BLE / Serial)** 표준 + iOS/범용 환경 대응 **SoftAP Captive Portal** 폴백.
+  3. **BYOA + OAuth 2.1 + PKCE:** `read_only`(조회) / `actuate`(물리 제어) 스코프 분리.
+  4. **3중 하드웨어 안전 가드레일:** 우회 불가 펌웨어 하드캡(`max_duration_sec`, `min_cooldown_sec`, `daily_max_count`, 센서 인터록), 부팅/리셋 기본 **`OFF`** + 하드웨어 풀다운 + `TWDT`, 클라우드 승인 엔진.
+  5. **Apache-2.0 / MIT 단일 베이스 펌웨어:** JSON 디바이스 프로파일 기반 구성, GPLv3 코드 격리.
+
+---
+
+## 2. 주요 시스템 사양 요약
+
+### (1) Device Layer (`firmware/`)
+* **타깃 MCU / SDK:** ESP32-C3 / C6 / S3, **ESP-IDF `release-v5.5`** (Apache-2.0).
+* **현재 구현 검증 예제:** `firmware/examples/esp32c6_led_dashboard/`
+  * **안전 엔진:** `safety_engine.c` (순수 C11, 호스트 `gcc -Wall -Wextra -Werror` 단위 테스트 **6/6 통과**).
+  * **온보딩:** SoftAP Captive Portal (`AIoT-C6-Setup`, `192.168.4.1`, UDP/53 DNS 리다이렉트, OS 프로브 302 리다이렉트, NVS 저장, 연결 15초 후 AP 자동 종료).
+  * **빌드 결과 (정량 마진):** `esp32c6_led_dashboard.bin` = **`0xebf60` bytes (966,496 B)** / 기본 `factory` 파티션 `0x100000` bytes (1,048,576 B) → **사용률 92.2%, 여유 공간 `0x140a0` bytes (82,080 B, 7.8% free)**. *(Phase 1 OTA A/B + TLS + Improv BLE 확장 시 커스텀 `partitions.csv`로 앱 파티션 확장 필요)*
+
+### (2) Hardware Layer (`hardware/`)
+* **전압 범위:** **DC 5V / 12V / 24V** 외부 인증 어댑터 전용 (AC 110/220V 직결 배제).
+* **현재 검증 보드:** `ESP32-C6 Super Mini (MakerGO)` (`ESP32-C6FH4`, 4MB 내장 Flash, 3.3V 전용 GPIO)
+  * `GPIO15`: 온보드 파란색 LED (Strapping Pin — 부팅 직후 안전 `OFF` 강제, 실시간 `Active HIGH / LOW` 전환 지원)
+  * `GPIO9`: `BOOT` 버튼 (3초 길게 누름 → Wi-Fi 초기화 및 Captive Portal 재진입)
+  * `GPIO12 / GPIO13`: USB-C 내장 USB Serial/JTAG (`CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y`)
+* **예정 레퍼런스 하드웨어:** DC 12V/24V 4채널 MOSFET + 센서 포트 3개 공용 제어 보드 (`JSON` 프로파일 교체 방식).
+
+### (3) Cloud Bridge & Client Layer (`cloud/`)
+* **권장 구조:** Cloud-Terminated Remote MCP Gateway (Streamable HTTP + OAuth 2.1 + PKCE) ↔ Outbound TLS MQTT Broker (mTLS) + Device Shadow + Policy & Approval Engine.
+* **현재 상태:** 아키텍처 명세 및 ESP32-C6 → Gemini 제어 흐름 가이드 작성 완료, PoC 서버 구현 예정.
+
+---
+
+## 3. 관련 기술 및 설계 산출물 목록
+
+| 구분 | 파일 경로 | 설명 |
+| :--- | :--- | :--- |
+| **협업 규칙 (SSOT)** | [AGENTS.md](../AGENTS.md) | Antigravity 자동 로드 통합 규칙 |
+| **협업 플레이북** | [AI_협업_표준_규칙_및_초기화_가이드.md](../AI_협업_표준_규칙_및_초기화_가이드.md) | AIoT 최적화 3-Tier 표준 가이드 |
+| **아키텍처 명세** | [docs/spec-architecture.md](./spec-architecture.md) | 3계층 허브리스 AIoT + Remote MCP 아키텍처 |
+| **기술 가이드** | [docs/guide-esp32c6-led-gemini-flow.md](./guide-esp32c6-led-gemini-flow.md) | ESP32-C6 Super Mini `GPIO15` LED → Gemini 제어 흐름 |
+| **검증 펌웨어** | [firmware/examples/esp32c6_led_dashboard/README.md](../firmware/examples/esp32c6_led_dashboard/README.md) | LED On/Off·극성·안전 차단·Captive Portal ESP-IDF 예제 |
+| **세션 이력** | [docs/session_history.md](./session_history.md) | 날짜/시간별 작업 히스토리 및 다음 과제 |
+
+---
+
+## 4. 핵심 검토 및 다음 과제 (Action Items)
+
+1. [ ] **실물 보드 검증:** ESP32-C6 Super Mini에 `esp32c6_led_dashboard` 플래싱 후 `GPIO15` 극성(Active HIGH/LOW), 자동 소등(10s), 안전 차단(999s), Captive Portal → 공유기 접속 실기 확인
+2. [ ] **Phase 1 베이스 펌웨어 설계:** 커스텀 `partitions.csv` (4MB Flash 기준 A/B OTA + NVS/프로파일 영역), JSON Capability/Safety 프로파일 스키마, Improv Wi-Fi(BLE/Serial) + Outbound TLS MQTT 클라이언트 통합
+3. [ ] **Cloud Remote MCP Gateway PoC:** MQTT 브리지 + Device Shadow + Streamable HTTP `/mcp` + OAuth 2.1(PKCE) 최소 기능 구현 및 Gemini 연동 테스트
+4. [ ] **공용 레퍼런스 하드웨어 스펙:** DC 12V/24V 4채널 MOSFET + 센서 포트 3개 회로/BOM 초안 작성 (`hardware/`, Rule 07/10/11 적용)

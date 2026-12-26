@@ -9,6 +9,7 @@ secrets/
 build/
 .pio/
 managed_components/
+sdkconfig
 sdkconfig.old
 *.bin
 *.elf
@@ -18,9 +19,19 @@ sdkconfig.old
 node_modules/
 __pycache__/
 *.py[cod]
+*$py.class
 .venv/
 venv/
+env/
 dist/
+
+# Local one-off scripts & temp files
+scratch/
+~$*.pptx
+~$*.xlsx
+~$*.docx
+*.bak
+*.tmp
 
 # Hardware / KiCad temp files
 *.kicad_pcb-bak
@@ -31,5 +42,6 @@ fp-info-cache
 # OS & Editor
 .DS_Store
 Thumbs.db
+Desktop.ini
 .vscode/
 .idea/
