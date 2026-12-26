@@ -1,7 +1,52 @@
 # 프로젝트 세션 작업 이력 (Session History)
 
-이 문서는 AIoT Agent Platform 프로젝트의 각 세션별 작업 내용, 검증 결과, 산출물 및 다음 착수 과제를 시간순으로 기록합니다.  
+이 문서는 AIoT Agent Platform 프로젝트의 각 세션별 작업 내용, 검증 결과, 산출물 및 다음 착수 과제를 **최신 세션이 문서 최상단에 오도록 역순으로** 기록합니다.  
 **새 세션 시작 시 본 문서와 [docs/project_status.md](./project_status.md)를 가장 먼저 확인하여 이전 컨텍스트를 이어갑니다.**
+
+---
+
+## 📅 [2026-12-26] 세션 2 (13:13 ~ 13:36 KST)
+
+### 1. 작업 개요
+* **주요 목표:**
+  1. 로컬 네이티브 **ESP-IDF `v5.5.1`** (`$IDF_PATH`) 환경에서 `esp32c6_led_dashboard` 빌드 및 호스트 단위 테스트 검증
+  2. [AI_협업_표준_규칙_및_초기화_가이드.md](../AI_협업_표준_규칙_및_초기화_가이드.md) 기준 워크스페이스 환경 최적화 적용 및 **이력 관리 역순(최신 항목 최상단) 원칙** 명문화
+
+---
+
+### 2. 세부 작업 및 검증 내역
+* **호스트 단위 테스트 및 네이티브 ESP-IDF 빌드 검증:**
+  * **호스트 단위 테스트:** `gcc -Wall -Wextra -Werror -std=c11` 경고 0건, **6/6 PASS**.
+  * **ESP32-C6 크로스 컴파일 (`ESP-IDF v5.5.1`, `riscv32-esp-elf-gcc 14.2.0`):** 종료 코드 `0`, `esp32c6_led_dashboard.bin` = **`0xe4590` bytes (935,312 B)** / 기본 `factory` 파티션 `0x100000` bytes (1,048,576 B) → **사용률 89.2%, 여유 공간 `0x1ba70` bytes (113,264 B, 10.8% free / `idf.py` 표시 11%)**. *(초기 Docker `release-v5.5` 빌드 `0xebf60` bytes 대비 31,184 B 절감)*
+* **로컬 워크스페이스 & Git 환경 초기화:**
+  * 루트 `scratch/` 디렉토리 생성 (`.gitignore` 격리 유지).
+  * `git config core.quotepath false` 설정 적용 (한글 파일명 이스케이프 방지).
+* **최신순 이력 관리 원칙 명문화 및 문서 SSOT 동기화:**
+  * [AGENTS.md](../AGENTS.md) (`Rev 1.2`): 개정이력 표 역순 정렬, Rule 01(세션 이력 최상단 추가)·Rule 04(개정이력 표 역순) 명문화.
+  * [AI_협업_표준_규칙_및_초기화_가이드.md](../AI_협업_표준_규칙_및_초기화_가이드.md) (`Rev 1.1`): 문서 버전 상향, 개정이력 표·Step 3·Rule 01/04·부록 C 템플릿 최신순 반영.
+  * [docs/spec-architecture.md](./spec-architecture.md) (`Rev 1.1`): 상단 개정이력 표(최신순) 신설 및 Mermaid 다이어그램에 SoftAP Captive Portal 폴백 반영.
+  * [README.md](../README.md): 저장소 구조 트리(`AI_협업_표준_규칙_및_초기화_가이드.md`, 최신 문서, `esp32c6_led_dashboard`) 및 상대경로 링크(`./`) 동기화.
+  * [docs/project_status.md](./project_status.md) (`Rev 1.1`): 네이티브 ESP-IDF v5.5.1 빌드 실측 마진 및 최신순 개정이력 반영.
+  * [docs/session_history.md](./session_history.md): 최신순(역순) 기록 안내 및 세션 2 최상단 추가.
+
+---
+
+### 3. 주요 산출물 목록
+| 파일 경로 | 설명 |
+| :--- | :--- |
+| [AGENTS.md](../AGENTS.md) | `Rev 1.2` — 최신순 이력 관리 원칙(Rule 01/04) 명문화 |
+| [AI_협업_표준_규칙_및_초기화_가이드.md](../AI_협업_표준_규칙_및_초기화_가이드.md) | `Rev 1.1` — 역순 이력 규칙 및 부록 C 템플릿 업데이트 |
+| [docs/spec-architecture.md](./spec-architecture.md) | `Rev 1.1` — 개정이력 표 추가 및 Captive Portal 폴백 반영 |
+| [README.md](../README.md) | 저장소 구조 트리, Captive Portal 설명 및 상대경로 동기화 |
+| [docs/project_status.md](./project_status.md) | `Rev 1.1` — 네이티브 ESP-IDF v5.5.1 정량 마진 반영 |
+| [docs/session_history.md](./session_history.md) | 세션 2 추가 및 최신순(역순) 정렬 전환 |
+
+---
+
+### 4. 다음 세션 시작 시 착수할 작업 (Next Action Items)
+- [ ] **1.** 실물 ESP32-C6 Super Mini 보드에 `esp32c6_led_dashboard` 플래싱 및 Captive Portal·`GPIO15` 점등/극성/안전 차단 테스트 결과 확인
+- [ ] **2.** Phase 1 커스텀 `partitions.csv` (4MB Flash A/B OTA + 프로파일 영역) 및 JSON 디바이스 프로파일 스키마 설계
+- [ ] **3.** `cloud/` 경량 MQTT 브리지 + Cloud-Terminated Remote MCP Gateway(OAuth 2.1 + PKCE) MVP 설계 및 PoC 구현
 
 ---
 

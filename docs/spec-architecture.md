@@ -1,14 +1,21 @@
 # Architecture Specification — Hubless AIoT + Remote MCP
 
+## 📋 문서 개정/수정 이력 (Revision History)
+
+| 버전 (Rev) | 개정/수정 일자 | 작성자 / 부서 | 주요 변경 내역 (Change Description) |
+| :---: | :---: | :---: | :--- |
+| **Rev 1.1** | 2026-12-26 | AIoT Agent Platform Contributors | • 상단 개정이력 표(최신순) 추가 및 프로비저닝 계층에 SoftAP Captive Portal 폴백(iOS/범용 환경 대응) 반영 |
+| **Rev 1.0** | 2026-12-25 | AIoT Agent Platform Contributors | • 3계층 허브리스 AIoT + Remote MCP 아키텍처, 3중 안전 가드레일, 보안 기본선 최초 작성 |
+
 ## Overview
 
-This specification defines the 3-tier architecture connecting low-voltage DC IoT hardware to personal AI agents over **Model Context Protocol (MCP)** without requiring a dedicated local hub.
+This specification defines the 3-tier architecture connecting low-voltage DC IoT hardware to personal AI agents over **Model Context Protocol (MCP)** without requiring a dedicated local hub. For a concrete end-to-end example on ESP32-C6, see [guide-esp32c6-led-gemini-flow.md](./guide-esp32c6-led-gemini-flow.md).
 
 ```mermaid
 flowchart LR
     subgraph Device["1. Device Layer (ESP32-C3 / C6 / S3, Apache-2.0)"]
         direction TB
-        PROV["Improv Wi-Fi (BLE / Serial)<br/>Zero-Touch Provisioning"]
+        PROV["Improv Wi-Fi (BLE / Serial)<br/>+ SoftAP Captive Portal Fallback"]
         CORE["ESP-IDF + mcp-c-sdk<br/>JSON Capability Manifest"]
         SAFE["Hardware Safety Guardrails<br/>(Max-On-Time, Cooldown, Cutoffs)"]
         IO["DC 5-24V I/O<br/>(MOSFET / Relay / UART Retrofit)"]
@@ -28,7 +35,7 @@ flowchart LR
         AGENT["Personal AI Agent<br/>(Gemini / Claude / ChatGPT / Local)"]
         PWA["Lightweight Onboarding Web/PWA<br/>(Web Bluetooth + Manual Emergency Stop)"]
         AGENT <-->|"Remote MCP (HTTPS)"| MCPGW
-        PWA <-->|"BLE Setup"| PROV
+        PWA <-->|"BLE / Captive Portal"| PROV
         PWA <-->|"Status / Override"| Cloud
     end
 

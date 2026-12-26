@@ -10,6 +10,7 @@
 
 | 버전 (Rev) | 개정/수정 일자 | 작성자 / 부서 | 주요 변경 내역 (Change Description) |
 | :---: | :---: | :---: | :--- |
+| **Rev 1.1** | 2026-12-26 | AIoT Agent Platform Contributors | • 로컬 네이티브 ESP-IDF v5.5.1 빌드 실측 마진(`0xe4590` B / 여유 `10.8%`) 반영<br/>• 최신순 이력 관리 규칙(Rule 01/04), `spec-architecture.md`·`README.md` SSOT 동기화 및 로컬 환경(`scratch/`, `core.quotepath`) 초기화 완료 |
 | **Rev 1.0** | 2026-12-26 | AIoT Agent Platform Contributors | • 프로젝트 현황 SSOT 초기화<br/>• ESP32-C6 Super Mini LED 대시보드 검증 펌웨어(빌드/단위테스트 통과) 및 Gemini 제어 가이드 반영<br/>• AI 협업 3-Tier 표준 규칙 적용 기록 |
 
 ---
@@ -34,7 +35,7 @@
 * **현재 구현 검증 예제:** `firmware/examples/esp32c6_led_dashboard/`
   * **안전 엔진:** `safety_engine.c` (순수 C11, 호스트 `gcc -Wall -Wextra -Werror` 단위 테스트 **6/6 통과**).
   * **온보딩:** SoftAP Captive Portal (`AIoT-C6-Setup`, `192.168.4.1`, UDP/53 DNS 리다이렉트, OS 프로브 302 리다이렉트, NVS 저장, 연결 15초 후 AP 자동 종료).
-  * **빌드 결과 (정량 마진):** `esp32c6_led_dashboard.bin` = **`0xebf60` bytes (966,496 B)** / 기본 `factory` 파티션 `0x100000` bytes (1,048,576 B) → **사용률 92.2%, 여유 공간 `0x140a0` bytes (82,080 B, 7.8% free)**. *(Phase 1 OTA A/B + TLS + Improv BLE 확장 시 커스텀 `partitions.csv`로 앱 파티션 확장 필요)*
+  * **빌드 결과 (정량 마진, 로컬 네이티브 ESP-IDF `v5.5.1`):** `esp32c6_led_dashboard.bin` = **`0xe4590` bytes (935,312 B)** / 기본 `factory` 파티션 `0x100000` bytes (1,048,576 B) → **사용률 89.2%, 여유 공간 `0x1ba70` bytes (113,264 B, 10.8% free / `idf.py` 표시 11%)**. *(초기 Docker `release-v5.5` 빌드 `0xebf60` bytes 대비 31,184 B 절감; Phase 1 OTA A/B + TLS + Improv BLE 확장 시 커스텀 `partitions.csv`로 앱 파티션 확장 필요)*
 
 ### (2) Hardware Layer (`hardware/`)
 * **전압 범위:** **DC 5V / 12V / 24V** 외부 인증 어댑터 전용 (AC 110/220V 직결 배제).

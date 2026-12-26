@@ -1,6 +1,6 @@
 # AIoT Agent Platform 표준 AI 협업 규칙 및 프로젝트 초기화 가이드
 
-* **문서 버전:** `Rev 1.0` (2026-12-26 최적화 적용)
+* **문서 버전:** `Rev 1.1` (2026-12-26 최신순 이력 관리 원칙 및 환경 최적화 반영)
 * **적용 대상:** `aiot-agent-platform` (공개 오픈소스 코어 — 펌웨어 / 저전압 DC 하드웨어 / Remote MCP 클라우드)
 * **파일 용도:** **프로젝트 표준 AI 협업 가이드 & 워크스페이스 부트스트래퍼(Bootstrapper)**
 
@@ -10,6 +10,7 @@
 
 | 버전 (Rev) | 개정/수정 일자 | 작성자 / 부서 | 주요 변경 내역 (Change Description) |
 | :---: | :---: | :---: | :--- |
+| **Rev 1.1** | 2026-12-26 | AIoT Agent Platform Contributors | • Rule 01(세션 이력) 및 Rule 04(개정이력 표)에 최신 항목 최상단 배치(역순) 원칙 명문화<br/>• 부록 C 세션 이력 템플릿에 최신순 삽입 위치 주석 반영 |
 | **Rev 1.0** | 2026-12-26 | AIoT Agent Platform Contributors | • 3-Tier AI 협업 표준 규칙(Tier 1 Rule 01~06 + Tier 2 Rule 07~12)을 `AIoT Agent Platform` 오픈소스 구조에 맞게 최적화 적용<br/>• 공개 저장소 보안·라이선스(Apache-2.0/MIT, GPLv3 격리) 원칙 및 AIoT 도메인 특화 Tier 3 모듈(ESP-IDF 펌웨어 / 저전압 DC 회로 / Remote MCP·BYOA) 통합<br/>• 루트 [AGENTS.md](./AGENTS.md)를 단일 자동 로드 규칙(SSOT)으로 확정하고 현황표·세션 이력·`.gitignore` 템플릿 정비 |
 
 ---
@@ -43,7 +44,7 @@ aiot-agent-platform/
 ### Step 3. 4대 핵심 협업 파일 동기화
 1. **[AGENTS.md](./AGENTS.md)** — Antigravity 세션 시작 시 자동 로드되는 단일 통합 규칙(SSOT). 중복 방지를 위해 `.agents/AGENTS.md`에 별도 복제하지 않습니다.
 2. **[docs/project_status.md](./docs/project_status.md)** — 프로젝트 현황, 시스템 사양, 산출물 링크, 미결 과제 요약.
-3. **[docs/session_history.md](./docs/session_history.md)** — 날짜·시간순 세션 작업 이력 및 다음 착수 과제 누적 기록.
+3. **[docs/session_history.md](./docs/session_history.md)** — 최신 세션이 문서 최상단에 오도록 역순 누적 기록하는 세션별 작업 이력 및 다음 착수 과제.
 4. **[.gitignore](./.gitignore)** — `scratch/`, `sdkconfig`, 빌드 산출물, MS Office/KiCad 임시파일, 민감정보 격리.
 
 ### Step 4. Git 한글 인코딩 설정 점검
@@ -100,10 +101,10 @@ flowchart TD
 
 | 규칙 번호 | 규칙 명칭 | 핵심 운영 내용 |
 | :---: | :--- | :--- |
-| **Rule 01** | **세션 컨텍스트 연속성**<br/>(Session Continuity) | • **세션 시작 시:** [docs/session_history.md](./docs/session_history.md)와 [docs/project_status.md](./docs/project_status.md)를 우선 확인하여 이전 결정 사항과 미결 과제(`Next Action Items`) 파악<br/>• **세션 종료/마무리 시:** 날짜·시간·작업 내용·변경 파일·다음 과제를 시간순 누적 기록 |
+| **Rule 01** | **세션 컨텍스트 연속성**<br/>(Session Continuity) | • **세션 시작 시:** [docs/session_history.md](./docs/session_history.md)와 [docs/project_status.md](./docs/project_status.md)를 우선 확인하여 이전 결정 사항과 미결 과제(`Next Action Items`) 파악<br/>• **세션 종료/마무리 시:** 날짜·시간·작업 내용·변경 파일·다음 과제를 **최신 항목이 문서 최상단에 오도록 역순 누적 기록** |
 | **Rule 02** | **선제시 후착수 원칙**<br/>(Plan-Confirm-Execute) | • 파일 생성·수정, 코드 작성, 커밋/푸시 전 **분석 결과와 구체적 작업 방안을 먼저 제시**<br/>• 사용자의 **명시적 승인(컨펌) 후 실제 작업 착수** |
 | **Rule 03** | **링크 및 다이어그램 이원화**<br/>(Links & Diagrams) | • **언어:** 협업 문서·답변은 한국어 기본 (공개 기술 식별자·코드·커밋 메시지는 영문 병행)<br/>• **문서(`.md`) 내부 링크:** 뷰어 렌더링 깨짐 방지를 위해 **상대 경로(`./`, `../`)** 필수 사용<br/>• **다이어그램:** 채팅 답변은 **유니코드/ASCII 박스 또는 표**, `.md` 문서는 **`mermaid` 블록** 활용 |
-| **Rule 04** | **문서 명명 및 개정이력 표**<br/>(Naming & Revision) | • 상시 기준 문서: `spec-*.md`, `guide-*.md`, `project_status.md`, `session_history.md`<br/>• 일자별 기술검토서·보고서: **`YYMMDD-NN_문서제목.md`** (예: `261226-01_전원부_설계_검토서.md`)<br/>• 모든 주요 문서 상단에 **[문서 개정/수정 이력(Rev, 일자, 작성자, 변경내역)] 표** 필수 유지 |
+| **Rule 04** | **문서 명명 및 개정이력 표**<br/>(Naming & Revision) | • 상시 기준 문서: `spec-*.md`, `guide-*.md`, `project_status.md`, `session_history.md`<br/>• 일자별 기술검토서·보고서: **`YYMMDD-NN_문서제목.md`** (예: `261226-01_전원부_설계_검토서.md`)<br/>• 모든 주요 문서 상단에 **[문서 개정/수정 이력(Rev, 일자, 작성자, 변경내역)] 표** 필수 유지 *(최신 개정 버전이 표 최상단에 오도록 역순 정렬)* |
 | **Rule 05** | **바이너리 5단계 프로세스**<br/>(Binary File Workflow) | • Excel(`.xlsx`), PPTX, PDF, KiCad 바이너리 산출물 변경 시: **① `scratch/` 스크립트로 정밀 파싱 ➔ ② `docs/`에 텍스트 명세서 보존 ➔ ③ 변경안 선제시 ➔ ④ 사용자 승인 ➔ ⑤ 비파괴적 버전업 생성 및 수식/데이터 검증** |
 | **Rule 06** | **로컬 `scratch/` 격리 및<br/>비파괴적 버전업** | • 일회성 파싱·생성·검증 스크립트는 루트 **`scratch/`**에만 보관(`.gitignore` 격리)<br/>• 주요 하드웨어/BOM/설계 산출물 수정 시 원본 덮어쓰기 금지, 버전(`v1.0` ➔ `v1.1`) 상향 생성 |
 
@@ -170,11 +171,18 @@ flowchart TD
 ```markdown
 # 프로젝트 세션 작업 이력 (Session History)
 
+<!-- 최신 세션을 항상 문서 최상단에 추가 (역순 정렬) -->
+
 ## 📅 [YYYY-MM-DD] 세션 N (HH:MM ~ HH:MM)
 ### 1. 작업 개요
 ### 2. 세부 작업 및 검증 내역
 ### 3. 주요 산출물 목록 (상대 경로 링크)
 ### 4. 다음 세션 착수 과제 (Next Action Items)
+
+---
+
+## 📅 [YYYY-MM-DD] 세션 N-1 (HH:MM ~ HH:MM)
+...
 ```
 
 ### [부록 D] `.gitignore` 필수 카테고리

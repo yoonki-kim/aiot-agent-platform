@@ -6,8 +6,9 @@ This file is the **single auto-loaded source of truth (SSOT)** for technical con
 
 | 버전 (Rev) | 개정/수정 일자 | 작성자 / 부서 | 주요 변경 내역 (Change Description) |
 | :---: | :---: | :---: | :--- |
-| **Rev 1.0** | 2026-12-25 | AIoT Agent Platform Contributors | • 공개 오픈소스 코어 범위, 아키텍처 원칙 7대 항목, 보안 기본선 최초 제정 |
+| **Rev 1.2** | 2026-12-26 | AIoT Agent Platform Contributors | • 이력 관리 역순(최신 항목 최상단 배치) 원칙을 Rule 01(세션 이력) 및 Rule 04(개정이력 표)에 명문화 |
 | **Rev 1.1** | 2026-12-26 | AIoT Agent Platform Contributors | • 3-Tier AI 협업 표준 규칙(Rule 01~12) 통합 반영 (세션 연속성, 선제시 후착수, 상대경로/Mermaid, `YYMMDD-NN`·개정이력, 바이너리 5단계, `scratch/` 격리, 데이터시트 검증, SSOT 동기화, QCD/정량 마진, RFQ BOM, Git 위생) 및 Captive Portal 폴백·HAL Dry-Run 원칙 보강 |
+| **Rev 1.0** | 2026-12-25 | AIoT Agent Platform Contributors | • 공개 오픈소스 코어 범위, 아키텍처 원칙 7대 항목, 보안 기본선 최초 제정 |
 
 ---
 
@@ -42,7 +43,7 @@ This is the **public open-source core** repository for a hubless AIoT firmware f
 
 ### Rule 01. Session Context Continuity
 - **On session start:** Read [docs/session_history.md](./docs/session_history.md) and [docs/project_status.md](./docs/project_status.md) first to recover prior decisions, specs, and `Next Action Items`.
-- **On task/session completion:** Append date, time, work summary, changed files, verification results, and `Next Action Items` to `docs/session_history.md`, and keep `docs/project_status.md` current.
+- **On task/session completion:** Prepend (newest entry at the top) date, time, work summary, changed files, verification results, and `Next Action Items` to `docs/session_history.md`, and keep `docs/project_status.md` current.
 
 ### Rule 02. Plan-Confirm-Execute
 - Before creating/editing files, modifying firmware/hardware specs, or committing/pushing, present the analysis and concrete plan to the user first and proceed upon confirmation.
@@ -55,7 +56,7 @@ This is the **public open-source core** repository for a hubless AIoT firmware f
 ### Rule 04. Document Naming & Revision History
 - Canonical specs/guides/tracking docs keep clear names (`spec-*.md`, `guide-*.md`, `project_status.md`, `session_history.md`).
 - Dated technical reviews, reports, and design records under `docs/` follow **`YYMMDD-NN_문서제목.md`** (e.g., `261226-01_전원부_설계_검토서.md`).
-- Every major Markdown document must include a **Revision History** table near the top (`Rev` | `Date` | `Author` | `Change Description`).
+- Every major Markdown document must include a **Revision History** table near the top (`Rev` | `Date` | `Author` | `Change Description`), ordered **newest-first** (latest `Rev` row at the top).
 
 ### Rule 05. Binary File 5-Step Workflow (Excel / PPTX / PDF / KiCad)
 1. Parse and inspect the binary via Python script in `scratch/`.
