@@ -10,6 +10,7 @@
 
 | 버전 (Rev) | 개정/수정 일자 | 작성자 / 부서 | 주요 변경 내역 (Change Description) |
 | :---: | :---: | :---: | :--- |
+| **Rev 1.2** | 2026-12-26 | AIoT Agent Platform Contributors | • 실물 ESP32-C6 Super Mini `GPIO15` LED 정상 동작 확인 완료 반영<br/>• 공장출하 → Gemini 무선 연결·기능 탐색·제어·모니터링 전체 펌웨어 개발 계획서([261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md](./261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md)) 추가 및 Phase 1~5 로드맵 동기화 |
 | **Rev 1.1** | 2026-12-26 | AIoT Agent Platform Contributors | • 로컬 네이티브 ESP-IDF v5.5.1 빌드 실측 마진(`0xe4590` B / 여유 `10.8%`) 반영<br/>• 최신순 이력 관리 규칙(Rule 01/04), `spec-architecture.md`·`README.md` SSOT 동기화 및 로컬 환경(`scratch/`, `core.quotepath`) 초기화 완료 |
 | **Rev 1.0** | 2026-12-26 | AIoT Agent Platform Contributors | • 프로젝트 현황 SSOT 초기화<br/>• ESP32-C6 Super Mini LED 대시보드 검증 펌웨어(빌드/단위테스트 통과) 및 Gemini 제어 가이드 반영<br/>• AI 협업 3-Tier 표준 규칙 적용 기록 |
 
@@ -59,6 +60,7 @@
 | **협업 플레이북** | [AI_협업_표준_규칙_및_초기화_가이드.md](../AI_협업_표준_규칙_및_초기화_가이드.md) | AIoT 최적화 3-Tier 표준 가이드 |
 | **아키텍처 명세** | [docs/spec-architecture.md](./spec-architecture.md) | 3계층 허브리스 AIoT + Remote MCP 아키텍처 |
 | **기술 가이드** | [docs/guide-esp32c6-led-gemini-flow.md](./guide-esp32c6-led-gemini-flow.md) | ESP32-C6 Super Mini `GPIO15` LED → Gemini 제어 흐름 |
+| **개발 계획서 (마스터)** | [docs/261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md](./261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md) | 공장출하 → 무선 온보딩 → Gemini 기능 탐색·제어·모니터링·OTA 계획 (Phase 1~5) |
 | **검증 펌웨어** | [firmware/examples/esp32c6_led_dashboard/README.md](../firmware/examples/esp32c6_led_dashboard/README.md) | LED On/Off·극성·안전 차단·Captive Portal ESP-IDF 예제 |
 | **세션 이력** | [docs/session_history.md](./session_history.md) | 날짜/시간별 작업 히스토리 및 다음 과제 |
 
@@ -66,7 +68,8 @@
 
 ## 4. 핵심 검토 및 다음 과제 (Action Items)
 
-1. [ ] **실물 보드 검증:** ESP32-C6 Super Mini에 `esp32c6_led_dashboard` 플래싱 후 `GPIO15` 극성(Active HIGH/LOW), 자동 소등(10s), 안전 차단(999s), Captive Portal → 공유기 접속 실기 확인
-2. [ ] **Phase 1 베이스 펌웨어 설계:** 커스텀 `partitions.csv` (4MB Flash 기준 A/B OTA + NVS/프로파일 영역), JSON Capability/Safety 프로파일 스키마, Improv Wi-Fi(BLE/Serial) + Outbound TLS MQTT 클라이언트 통합
-3. [ ] **Cloud Remote MCP Gateway PoC:** MQTT 브리지 + Device Shadow + Streamable HTTP `/mcp` + OAuth 2.1(PKCE) 최소 기능 구현 및 Gemini 연동 테스트
-4. [ ] **공용 레퍼런스 하드웨어 스펙:** DC 12V/24V 4채널 MOSFET + 센서 포트 3개 회로/BOM 초안 작성 (`hardware/`, Rule 07/10/11 적용)
+1. [x] **실물 보드 LED 동작 확인:** ESP32-C6 Super Mini `GPIO15` LED 실물 정상 동작 확인 완료 *(Captive Portal/극성/안전 차단 상세 회귀 검증은 Phase 2 실기 테스트와 연계)*
+2. [ ] **Phase 1 착수 (베이스 골격 & 서명 프로파일):** `firmware/components/aiot_safety`·`aiot_profile` 승격, 4 MB A/B OTA `partitions.csv`, `hardware/profiles/esp32c6_supermini_v1.json` 작성 및 단위 테스트/빌드 검증 ([마스터 계획서](./261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md))
+3. [ ] **Phase 2~3 (무선 온보딩 & Outbound TLS MQTT):** SoftAP Captive Portal + 6자리 Claim Code(2A), NimBLE Improv BLE(2B), mTLS MQTT + 자가 서술 Manifest + 내장 온도센서 텔레메트리 구현
+4. [ ] **Phase 4~5 (Cloud Remote MCP Gateway & 서명 OTA):** OAuth 2.1(PKCE) Streamable HTTP `/mcp` 10개 Tool 및 Gemini E2E 4종 검증, 서명 A/B OTA(60s 롤백) + 24h Soak Test
+5. [ ] **공용 레퍼런스 하드웨어 스펙:** DC 12V/24V 4채널 MOSFET + 센서 포트 3개 회로/BOM 초안 작성 (`hardware/`, Rule 07/10/11 적용)

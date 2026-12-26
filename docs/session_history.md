@@ -5,6 +5,44 @@
 
 ---
 
+## 📅 [2026-12-26] 세션 3 (13:56 ~ 14:10 KST)
+
+### 1. 작업 개요
+* **주요 목표:**
+  1. 실물 `ESP32-C6 Super Mini` `GPIO15` LED 정상 동작 확인 완료 상태 반영
+  2. 공장출하(Factory-Shipped) 펌웨어 → 무선 온보딩(Improv BLE / SoftAP Captive Portal) → Gemini 대화형 Claim 등록·기능 조회·제어·모니터링 → 서명 A/B OTA 전체 개발 마스터 계획서 작성 및 GitHub 원격 저장소 반영
+
+---
+
+### 2. 세부 작업 및 검증 내역
+* **데이터시트 및 프로토콜 근거 검증 (Rule 07):**
+  * `ESP32-C6FH4` (4 MB Quad SPI Flash, 512 KB HP / 16 KB LP SRAM, 320 KB ROM, `GPIO4/5/8/9/15` Strapping 핀, `GPIO12/13` USB Serial/JTAG), `0x0000` 부트로더 오프셋, `0x10000` 앱 파티션 정렬 확인.
+  * 내장 온도센서(`driver/temperature_sensor.h`, `-10 ~ 80 °C`), Open Home Foundation Improv Wi-Fi via BLE GATT UUID(`00467768-...8000`, Service Data `0x4677`, RPC `0x01`~`0x06`), Gemini Streamable HTTP Remote MCP + OAuth 2.1(PKCE) 사양 검증.
+* **마스터 개발 계획서 작성 및 정량 마진 설계 (Rule 09/10):**
+  * QCD 의사결정 매트릭스(Dual-Path 온보딩 + 6자리 Claim Code, Cloud-Terminated Remote MCP, `mfg_nvs` + 서명 `profile` 분리), 4 MB(`0x400000`) A/B OTA 커스텀 `partitions.csv`, Flash(`1,353~1,543 KB / 1,920 KB`)/RAM(`>= 120 KB` 여유 힙)/타이밍 마진, MQTT/MCP 10개 도구 스키마, Phase 1~5 IDE 실행 체크리스트 및 QC 합격표 정리.
+* **SSOT 동기화 및 Git 위생 점검 (Rule 01/08/12):**
+  * `project_status.md`(`Rev 1.2`), `session_history.md`(세션 3 최상단), `README.md` 동기화 완료.
+  * 상대경로 링크 무결성, 4 MB 파티션 합산 정합성, 민감정보/대용량(>=50MB) 파일 0건 점검 후 `origin/main` 푸시 예정.
+
+---
+
+### 3. 주요 산출물 목록
+| 파일 경로 | 설명 |
+| :--- | :--- |
+| [docs/261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md](./261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md) | `Rev 1.0` — 공장출하 → Gemini 무선 연결·기능 탐색·제어·모니터링 전체 펌웨어 개발 계획서 |
+| [docs/project_status.md](./project_status.md) | `Rev 1.2` — `GPIO15` 실물 동작 완료 및 마스터 계획서 SSOT 반영 |
+| [docs/session_history.md](./session_history.md) | 세션 3 작업 이력 최상단 추가 (역순) |
+| [README.md](../README.md) | 저장소 구조 트리에 마스터 개발 계획서 경로 추가 |
+
+---
+
+### 4. 다음 세션 시작 시 착수할 작업 (Next Action Items)
+- [ ] **1.** Phase 1 착수: `firmware/components/aiot_safety`·`aiot_profile` 생성, 4 MB `partitions.csv` 적용, `hardware/profiles/esp32c6_supermini_v1.json` 작성 및 호스트 `gcc` 단위 테스트/ESP-IDF 빌드 검증
+- [ ] **2.** Phase 2A 착수: `firmware/base/` 라이프사이클 FSM + SoftAP Captive Portal 6자리 Claim Code 표시 + `BOOT(GPIO9)` 3초/10초 리셋 구현
+- [ ] **3.** Phase 3~4 준비: MQTT 토픽/Manifest 스키마 확정 및 `cloud/` Remote MCP Gateway(OAuth 2.1 + PKCE) PoC 착수
+
+---
+
 ## 📅 [2026-12-26] 세션 2 (13:13 ~ 13:36 KST)
 
 ### 1. 작업 개요

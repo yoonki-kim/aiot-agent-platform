@@ -19,6 +19,7 @@ aiot-agent-platform/
 ├── docs/
 │   ├── spec-architecture.md            # 3-tier hubless AIoT + Remote MCP architecture spec
 │   ├── guide-esp32c6-led-gemini-flow.md # ESP32-C6 GPIO15 LED -> Gemini control guide
+│   ├── 261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md # End-to-end ESP32-C6 factory-to-Gemini firmware plan
 │   ├── project_status.md               # Project status summary & quantitative margins
 │   ├── session_history.md              # Session work log (newest-first)
 │   └── images/                         # Diagrams & demo media
