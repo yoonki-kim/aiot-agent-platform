@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIoT-C6 온보딩 &amp; 진단</title>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--line:#334155;--fg:#f1f5f9;--sub:#94a3b8;--pri:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444}
+  *{box-sizing:border-box}
+  body{margin:0;padding:16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.45}
+  .wrap{max-width:520px;margin:0 auto}
+  h1{font-size:1.25rem;margin:0 0 4px}
+  .sub{color:var(--sub);font-size:.85rem;margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:.98rem;margin:0 0 10px;color:#e2e8f0}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:.86rem}
+  .k{color:var(--sub)}.v{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;background:#0ea5e922;color:var(--pri);border:1px solid #38bdf844}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:2rem;font-weight:700;letter-spacing:.12em;text-align:center;color:var(--pri);padding:8px 0}
+  .qr{display:flex;justify-content:center;padding:8px;background:#fff;border-radius:8px;width:168px;height:168px;margin:8px auto}
+  input{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0f172a;color:var(--fg);margin-bottom:8px;font-size:.92rem}
+  button{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:#334155;color:var(--fg);font-size:.88rem;font-weight:600;cursor:pointer}
+  button.pri{background:#0284c7;border-color:#0369a1}
+  button.ok{background:#15803d;border-color:#166534}
+  button.err{background:#b91c1c;border-color:#991b1b}
+  button:active{opacity:.85}
+  .net{display:flex;justify-content:space-between;padding:7px 9px;border:1px solid var(--line);border-radius:8px;margin-bottom:5px;cursor:pointer;font-size:.85rem}
+  .net:hover{border-color:var(--pri)}
+  .msg{font-size:.84rem;margin-top:8px;padding:7px 9px;border-radius:8px;display:none}
+  .msg.show{display:block;background:#0f172a;border:1px solid var(--line)}
+  .msg.ok{border-color:var(--ok);color:#86efac}
+  .msg.err{border-color:var(--err);color:#fca5a5}
+  .small{font-size:.78rem;color:var(--sub);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AIoT Agent Platform — ESP32-C6</h1>
+  <div class="sub">
+    <span id="devId">loading...</span> ·
+    <span class="badge" id="lcState">-</span>
+  </div>
+
+  <div class="card" id="claimCard" style="display:none">
+    <h2>Gemini 기기 등록 (Claim Code)</h2>
+    <div class="code" id="claimCode">---</div>
+    <div class="qr" id="qrBox"></div>
+    <div class="small" style="text-align:center">
+      남은 유효시간: <span id="claimTtl">0</span>초 · Gemini에 위 6자리 코드를 입력해 등록하세요.
+    </div>
+    <div class="msg ok show" id="apCloseBanner" style="display:none;text-align:center"></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Wi-Fi 무선 연결 (2.4 GHz)</h2>
+    <div class="kv" style="margin-bottom:10px">
+      <span class="k">모드</span><span class="v" id="wifiMode">-</span>
+      <span class="k">공유기 연결</span><span class="v" id="staInfo">미연결</span>
+      <span class="k">신호 세기 (RSSI)</span><span class="v" id="rssiVal">-</span>
+    </div>
+    <div class="row" style="margin-bottom:8px">
+      <button onclick="scanWifi()">주변 Wi-Fi 스캔</button>
+    </div>
+    <div id="netList"></div>
+    <input id="ssid" placeholder="2.4 GHz Wi-Fi 이름 (SSID)" autocomplete="off">
+    <input id="pass" type="password" placeholder="Wi-Fi 비밀번호 (오픈망이면 비움)" autocomplete="off">
+    <div class="row">
+      <button class="pri" onclick="connectWifi()">연결 및 저장</button>
+      <button onclick="resetWifi()">Wi-Fi 초기화</button>
+    </div>
+    <div class="msg" id="wifiMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. 하드웨어 &amp; 안전 가드레일 진단 (Phase 2A)</h2>
+    <div class="kv" style="margin-bottom:10px">
+      <span class="k">status_led (GPIO15)</span><span class="v" id="ledState">OFF</span>
+      <span class="k">자동 소등 남은 시간</span><span class="v" id="remSec">0 s</span>
+      <span class="k">일일 사용 / 상한</span><span class="v" id="dailyCnt">0 / 0</span>
+      <span class="k">차단 누적 횟수</span><span class="v" id="rejCnt">0</span>
+      <span class="k">극성 (active_low)</span><span class="v" id="polVal">false</span>
+      <span class="k">내장 온도 (soc_temp)</span><span class="v" id="tempVal">-</span>
+      <span class="k">여유 힙 / 최대 블록</span><span class="v" id="heapVal">-</span>
+    </div>
+    <div class="row">
+      <button class="ok" onclick="ledCmd('on',10)">10초 켜기</button>
+      <button onclick="ledCmd('off',0)">끄기</button>
+      <button class="err" onclick="ledCmd('on',999)">999초 차단테스트</button>
+      <button onclick="togglePol()">극성 전환</button>
+    </div>
+    <div class="msg" id="ledMsg"></div>
+  </div>
+</div>
+
+<script>
+// Minimal zero-CDN QR Code Version 3-L (29x29, byte mode, up to 53 bytes) SVG encoder
+const QR_EXP=new Uint8Array(512),QR_LOG=new Uint8Array(256);
+(()=>{let x=1;for(let i=0;i<255;i++){QR_EXP[i]=x;QR_LOG[x]=i;x<<=1;if(x&256)x^=0x11d;}for(let i=255;i<512;i++)QR_EXP[i]=QR_EXP[i-255];})();
+function gfMul(a,b){return (a&&b)?QR_EXP[QR_LOG[a]+QR_LOG[b]]:0;}
+function rsGen(n){let p=[1];for(let i=0;i<n;i++){let q=new Array(p.length+1).fill(0);for(let j=0;j<p.length;j++){q[j]^=p[j];q[j+1]^=gfMul(p[j],QR_EXP[i]);}p=q;}return p;}
+function rsEc(data,n){const g=rsGen(n),r=new Uint8Array(n);for(const b of data){const f=b^r[0];for(let i=0;i<n-1;i++)r[i]=r[i+1]^gfMul(g[i+1],f);r[n-1]=gfMul(g[n],f);}return r;}
+function makeQrSvg(text){
+  const bytes=Array.from(new TextEncoder().encode(text)).slice(0,53);
+  const bits=[];const push=(v,len)=>{for(let i=len-1;i>=0;i--)bits.push((v>>i)&1);};
+  push(4,4);push(bytes.length,8);for(const b of bytes)push(b,8);
+  for(let i=0;i<4&&bits.length<55*8;i++)bits.push(0);
+  while(bits.length%8)bits.push(0);
+  const dc=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];dc.push(b);}
+  const pad=[0xec,0x11];for(let i=0;dc.length<55;i++)dc.push(pad[i%2]);
+  const cw=dc.concat(Array.from(rsEc(dc,15)));
+  const N=29,m=Array.from({length:N},()=>new Int8Array(N).fill(-1)),f=Array.from({length:N},()=>new Uint8Array(N));
+  const set=(r,c,v,isF)=>{m[r][c]=v;if(isF)f[r][c]=1;};
+  const finder=(tr,tc)=>{for(let r=-1;r<=7;r++)for(let c=-1;c<=7;c++){const rr=tr+r,cc=tc+c;if(rr<0||rr>=N||cc<0||cc>=N)continue;const v=(r>=0&&r<=6&&c>=0&&c<=6)&&(r===0||r===6||c===0||c===6||(r>=2&&r<=4&&c>=2&&c<=4))?1:0;set(rr,cc,v,1);}};
+  finder(0,0);finder(0,N-7);finder(N-7,0);
+  for(let i=8;i<N-8;i++){set(6,i,i%2===0?1:0,1);set(i,6,i%2===0?1:0,1);}
+  for(let r=-2;r<=2;r++)for(let c=-2;c<=2;c++){const v=(Math.abs(r)===2||Math.abs(c)===2||(r===0&&c===0))?1:0;set(22+r,22+c,v,1);}
+  set(21,8,1,1);
+  // Reserve format info cells
+  for(let i=0;i<=8;i++){if(!f[8][i])set(8,i,0,1);if(!f[i][8])set(i,8,0,1);}
+  for(let i=0;i<8;i++){set(8,N-1-i,0,1);set(N-1-i,8,0,1);}
+  // Place data bits (mask 0: (r+c)%2===0)
+  let bi=0,up=true;
+  for(let c=N-1;c>0;c-=2){if(c===6)c--;for(let k=0;k<N;k++){const r=up?N-1-k:k;for(let dc2=0;dc2<2;dc2++){const cc=c-dc2;if(f[r][cc])continue;let bit=(bi<cw.length*8)?((cw[bi>>3]>>(7-(bi&7)))&1):0;bi++;if((r+cc)%2===0)bit^=1;m[r][cc]=bit;}}up=!up;}
+  // Format info for EC=L, mask=0 => 0x77C4 (MSB first)
+  const fmt=0x77c4;const fb=i=>(fmt>>i)&1;
+  const f1=[[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+  const f2=[[N-1,8],[N-2,8],[N-3,8],[N-4,8],[N-5,8],[N-6,8],[N-7,8],[8,N-8],[8,N-7],[8,N-6],[8,N-5],[8,N-4],[8,N-3],[8,N-2],[8,N-1]];
+  for(let i=0;i<15;i++){m[f1[i][0]][f1[i][1]]=fb(14-i);m[f2[i][0]][f2[i][1]]=fb(14-i);}
+  let rects='';for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(m[r][c]===1)rects+=`<rect x="${c+2}" y="${r+2}" width="1" height="1"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N+4} ${N+4}" width="152" height="152" fill="#000">${rects}</svg>`;
+}
+
+let curActiveLow=false,lastQrCode='';
+function showMsg(id,text,cls){const el=document.getElementById(id);el.className='msg show '+(cls||'');el.textContent=text;}
+async function api(url,body){const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});return {ok:r.ok,data:await r.json()};}
+async function refresh(){
+  try{
+    const {data:s}=await api('/api/status');
+    document.getElementById('devId').textContent=s.device_id+' · '+s.fw_version;
+    document.getElementById('lcState').textContent=s.lifecycle_state;
+    const w=s.wifi||{};
+    document.getElementById('wifiMode').textContent=w.mode||'-';
+    document.getElementById('staInfo').textContent=w.sta_connected?(w.sta_ssid+' ('+w.sta_ip+')'):'미연결';
+    document.getElementById('rssiVal').textContent=w.sta_connected?(w.rssi_dbm+' dBm'):'-';
+    const c=s.claim||{};
+    const cc=document.getElementById('claimCard');
+    if(c.code){
+      cc.style.display='block';
+      document.getElementById('claimCode').textContent=c.code;
+      document.getElementById('claimTtl').textContent=c.ttl_sec;
+      if(c.code!==lastQrCode){lastQrCode=c.code;document.getElementById('qrBox').innerHTML=makeQrSvg('https://aiot.local/claim?code='+c.code);}
+      const b=document.getElementById('apCloseBanner');
+      if(w.sta_connected&&w.ap_shutdown_in_sec>0){b.style.display='block';b.textContent='공유기 연결 완료! IP: http://'+w.sta_ip+'/ — '+w.ap_shutdown_in_sec+'초 후 설정 AP 자동 종료';}
+      else if(w.sta_connected&&!w.portal_active){b.style.display='block';b.textContent='정상 STA 모드 동작 중: http://'+w.sta_ip+'/';}
+      else{b.style.display='none';}
+    }else{cc.style.display='none';}
+    const a=s.actuator||{};
+    document.getElementById('ledState').textContent=(a.state||'off').toUpperCase();
+    document.getElementById('remSec').textContent=(a.remaining_sec||0)+' s';
+    document.getElementById('dailyCnt').textContent=(a.daily_count||0)+' / '+(a.daily_max_count||0);
+    document.getElementById('rejCnt').textContent=a.reject_total||0;
+    curActiveLow=!!a.active_low;
+    document.getElementById('polVal').textContent=String(curActiveLow);
+    document.getElementById('tempVal').textContent=(s.soc_temp_c!==null&&s.soc_temp_c!==undefined)?(s.soc_temp_c.toFixed(1)+' °C'):'-';
+    document.getElementById('heapVal').textContent=Math.round((s.free_heap_bytes||0)/1024)+' KB / '+Math.round((s.largest_block_bytes||0)/1024)+' KB';
+  }catch(e){}
+}
+async function scanWifi(){
+  showMsg('wifiMsg','주변 2.4 GHz Wi-Fi 스캔 중...','');
+  const {ok,data}=await api('/api/wifi/scan');
+  const list=document.getElementById('netList');list.innerHTML='';
+  if(!ok||!data.ok){showMsg('wifiMsg','스캔 실패: '+(data.error||'error'),'err');return;}
+  (data.networks||[]).forEach(n=>{
+    const d=document.createElement('div');d.className='net';
+    d.innerHTML=`<span>${n.ssid}</span><span class="v">${n.rssi} dBm · ${n.auth}</span>`;
+    d.onclick=()=>{document.getElementById('ssid').value=n.ssid;document.getElementById('pass').focus();};
+    list.appendChild(d);
+  });
+  showMsg('wifiMsg',(data.networks||[]).length+'개 네트워크 발견','ok');
+}
+async function connectWifi(){
+  const ssid=document.getElementById('ssid').value.trim();
+  const password=document.getElementById('pass').value;
+  if(!ssid){showMsg('wifiMsg','SSID를 입력하세요.','err');return;}
+  showMsg('wifiMsg','공유기 연결 중...','');
+  const {ok,data}=await api('/api/wifi/connect',{ssid,password});
+  if(ok&&data.ok){
+    showMsg('wifiMsg','연결 완료! IP: '+data.ip+' / Claim Code: '+data.claim_code+' ('+data.ap_shutdown_sec+'초 후 AP 종료)','ok');
+    refresh();
+  }else{
+    showMsg('wifiMsg','연결 실패: '+(data.error||'error'),'err');
+  }
+}
+async function resetWifi(){
+  if(!confirm('Wi-Fi 설정만 초기화하고 재부팅합니다. 계속할까요?'))return;
+  await api('/api/wifi/reset',{});
+  showMsg('wifiMsg','재부팅 중... 잠시 후 AIoT-C6-XXXX AP에 다시 연결하세요.','ok');
+}
+async function ledCmd(state,duration_sec){
+  const {ok,data}=await api('/api/led',{state,duration_sec});
+  if(ok&&data.ok){showMsg('ledMsg','실행 완료: '+data.state.toUpperCase()+' ('+data.applied_duration_sec+'s)','ok');}
+  else{showMsg('ledMsg','안전 가드레일 차단: '+(data.error||'error')+' (최대 '+data.max_duration_sec+'s)','err');}
+  refresh();
+}
+async function togglePol(){
+  await api('/api/config',{active_low:!curActiveLow});
+  showMsg('ledMsg','극성 변경됨: active_low='+(!curActiveLow),'ok');
+  refresh();
+}
+refresh();setInterval(refresh,1500);
+</script>
+</body>
+</html>

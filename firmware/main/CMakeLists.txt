@@ -6,6 +6,9 @@ idf_component_register(
         aiot_profile
         aiot_manifest
         aiot_cmd_router
+        aiot_lifecycle
+        aiot_hal
+        aiot_onboarding
         esp_driver_gpio
         esp_hw_support
         nvs_flash

@@ -11,6 +11,7 @@
 #include "aiot_cmd_router.h"
 #include "aiot_ed25519.h"
 #include "aiot_json.h"
+#include "aiot_lifecycle.h"
 #include "aiot_manifest.h"
 #include "aiot_profile.h"
 #include "aiot_safety.h"
@@ -447,6 +448,74 @@ static void test_cmd_router(void)
     printf("[PASS] test_cmd_router\n");
 }
 
+/* ==========================================================================
+ * 7. aiot_lifecycle FSM & Claim Code tests (Phase 2A)
+ * ========================================================================== */
+
+static void test_lifecycle_and_claim(void)
+{
+    aiot_lifecycle_t lc;
+    aiot_lifecycle_init(&lc, false, NULL);
+    assert(lc.state == AIOT_STATE_FACTORY_UNPROVISIONED);
+    assert(!lc.claimed);
+
+    /* Option B full path: no Wi-Fi -> Portal -> Identity CSR -> Cloud -> Unclaimed -> Claimed -> OTA -> Rollback */
+    assert(aiot_lifecycle_handle_event(&lc, AIOT_EVT_BOOT_NO_WIFI));
+    assert(lc.state == AIOT_STATE_WIFI_PROVISIONING);
+
+    assert(aiot_lifecycle_handle_event(&lc, AIOT_EVT_STA_CONNECTED_NEED_IDENTITY));
+    assert(lc.state == AIOT_STATE_IDENTITY_PROVISIONING);
+
+    assert(aiot_lifecycle_handle_event(&lc, AIOT_EVT_IDENTITY_PROVISIONED));
+    assert(lc.state == AIOT_STATE_CLOUD_CONNECTING);
+
+    assert(aiot_lifecycle_handle_event(&lc, AIOT_EVT_CLOUD_CONNECTED_UNCLAIMED));
+    assert(lc.state == AIOT_STATE_UNCLAIMED_WAITING);
+
+    /* Generate 6-char unambiguous Claim Code ("XXX-XXX", TTL 600s) */
+    uint8_t rnd[6] = { 0, 1, 2, 29, 30, 31 };
+    assert(aiot_claim_generate(rnd, 1000ULL, &lc.claim));
+    assert(strlen(lc.claim.code) == 7U);
+    assert(lc.claim.code[3] == '-');
+    assert(strpbrk(lc.claim.code, "0O1I") == NULL);
+    assert(aiot_claim_is_valid(&lc.claim, 1000ULL));
+    assert(aiot_claim_remaining_sec(&lc.claim, 1000ULL) == AIOT_CLAIM_TTL_SEC);
+    assert(aiot_claim_remaining_sec(&lc.claim, 600500ULL) == 1U);
+    assert(!aiot_claim_is_valid(&lc.claim, 601000ULL));
+    assert(aiot_claim_remaining_sec(&lc.claim, 601000ULL) == 0U);
+
+    /* Confirm claim -> OPERATIONAL and clears claim code */
+    assert(aiot_lifecycle_handle_event(&lc, AIOT_EVT_CLAIM_CONFIRMED));
+    assert(lc.state == AIOT_STATE_OPERATIONAL);
+    assert(lc.claimed);
+    assert(!lc.claim.valid);
+
+    /* BOOT 3s Wi-Fi reset keeps claimed == true */
+    assert(aiot_lifecycle_handle_event(&lc, AIOT_EVT_BOOT_BTN_3S_WIFI_RESET));
+    assert(lc.state == AIOT_STATE_WIFI_PROVISIONING);
+    assert(lc.claimed);
+
+    /* Return to operational via already-provisioned path */
+    assert(aiot_lifecycle_handle_event(&lc, AIOT_EVT_STA_CONNECTED_HAS_IDENTITY));
+    assert(lc.state == AIOT_STATE_CLOUD_CONNECTING);
+    assert(aiot_lifecycle_handle_event(&lc, AIOT_EVT_CLOUD_CONNECTED_CLAIMED));
+    assert(lc.state == AIOT_STATE_OPERATIONAL);
+
+    /* OTA start -> fail -> SAFE_RECOVERY -> reonboard */
+    assert(aiot_lifecycle_handle_event(&lc, AIOT_EVT_OTA_START));
+    assert(lc.state == AIOT_STATE_OTA_UPDATING);
+    assert(aiot_lifecycle_handle_event(&lc, AIOT_EVT_OTA_FAILED));
+    assert(lc.state == AIOT_STATE_SAFE_RECOVERY);
+    assert(aiot_lifecycle_handle_event(&lc, AIOT_EVT_RECOVERY_REONBOARD));
+    assert(lc.state == AIOT_STATE_WIFI_PROVISIONING);
+
+    /* BOOT 10s factory reset clears claim state */
+    assert(aiot_lifecycle_handle_event(&lc, AIOT_EVT_BOOT_BTN_10S_FACTORY_RESET));
+    assert(lc.state == AIOT_STATE_FACTORY_RESET);
+    assert(!lc.claimed);
+    printf("[PASS] test_lifecycle_and_claim\n");
+}
+
 int main(int argc, char **argv)
 {
     if (argc == 4 && strcmp(argv[1], "--verify-file") == 0) {
@@ -482,6 +551,7 @@ int main(int argc, char **argv)
     test_profile_canonical_and_validation();
     test_manifest_serializers();
     test_cmd_router();
-    printf("ALL 6 PHASE 1 HOST TEST SUITES PASSED\n");
+    test_lifecycle_and_claim();
+    printf("ALL 7 HOST TEST SUITES PASSED\n");
     return 0;
 }

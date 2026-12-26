@@ -30,7 +30,7 @@ aiot-agent-platform/
 │   ├── sdkconfig.defaults              # Chip-agnostic defaults
 │   ├── sdkconfig.defaults.esp32c6      # ESP32-C6 target defaults
 │   ├── main/                           # app_main.c (safe OFF boot, fallback profile, TWDT)
-│   ├── components/                     # Auto-discovered pure C11 core components (aiot_safety/profile/manifest/cmd_router)
+│   ├── components/                     # Auto-discovered components (aiot_safety/profile/manifest/cmd_router/lifecycle/hal/onboarding)
 │   ├── tests/                          # Host pure C11 unit tests (no hardware required)
 │   ├── tools/                          # Profile Ed25519 signing & mfg_nvs generation helpers
 │   └── examples/

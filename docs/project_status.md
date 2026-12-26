@@ -10,6 +10,8 @@
 
 | 버전 (Rev) | 개정/수정 일자 | 작성자 / 부서 | 주요 변경 내역 (Change Description) |
 | :---: | :---: | :---: | :--- |
+| **Rev 1.9** | 2026-12-26 | AIoT Agent Platform Contributors | • **Phase 2A 실물 검증 100% PASS** (`AIoT-C6-E420` Captive Portal + Claim Code/QR + 15s 종료 후 `free_heap = 297,216~298,160 B` / `largest_block = 262,144~270,336 B`, 10s 자동 소등, 999s 차단, `BOOT` 짧게/3s/10s 리셋 `mfg_nvs` 보존, `TWDT` 0건) 및 Phase 2B 인계 상태 동기화 |
+| **Rev 1.8** | 2026-12-26 | AIoT Agent Platform Contributors | • **Phase 1 커밋·푸시(`69d8fe3`) 완료** 및 **Phase 2A 구현·빌드 완료**(실물 검증 대기): `aiot_lifecycle`, `aiot_hal`, `aiot_onboarding`(Captive Portal `AIoT-C6-<MAC4>` + Claim Code/QR + 15s 종료), 호스트 **7/7 PASS**, `aiot_base_firmware.bin` = **`0xd7750` B (여유 `55.1%`)** |
 | **Rev 1.7** | 2026-12-26 | AIoT Agent Platform Contributors | • Phase 1 실물 스모크 테스트 최종 PASS(`ESP32-C6FH4 rev v0.2`, 9개 파티션 부팅, `device_id=esp32c6-mini-9888e072e420`, `Free heap: 452,772 B`, LED 안전 `OFF` 유지) 및 ESP32-C6 8바이트 EUI-64 스택 오버플로 수정(`esp_read_mac(..., ESP_MAC_EFUSE_FACTORY)`, `0x2a140` B / 여유 `91.2%`) |
 | **Rev 1.6** | 2026-12-26 | AIoT Agent Platform Contributors | • **Option B(100% 단일 공용 공장 이미지 + eFuse MAC 자동 `device_id` + 최초 접속 시 CSR 동적 인증서 발급 → `mfg_nvs` 자가 저장)** 확정 반영 (`app_main.c`·`261226-01 Rev 1.4`·`firmware/tools/README.md`), `gen_mfg_nvs.sh` 드라이런 PASS 및 재빌드 실측(`0x29bf0` B / 여유 `91.3%`) |
 | **Rev 1.5** | 2026-12-26 | AIoT Agent Platform Contributors | • `firmware/base/`를 **ESP-IDF 공식 표준 루트(`firmware/`)**로 승격(`EXTRA_COMPONENT_DIRS` 제거, `components/` 자동 인식, `sdkconfig.defaults.esp32c6` 분리) 및 재빌드 실측 확인 |
@@ -38,11 +40,11 @@
 
 ### (1) Device Layer (`firmware/`)
 * **타깃 MCU / SDK:** ESP32-C3 / C6 / S3, **ESP-IDF `release-v5.5`** (Apache-2.0).
-* **공용 베이스 펌웨어 (Phase 1 완료, ESP-IDF 공식 표준 루트):** `firmware/` + `firmware/components/` (`aiot_safety`, `aiot_profile`, `aiot_manifest`, `aiot_cmd_router`, `EXTRA_COMPONENT_DIRS` 미사용 자동 인식)
+* **공용 베이스 펌웨어 (Phase 1 푸시 `69d8fe3` · Phase 2A 실물 PASS, ESP-IDF 공식 표준 루트):** `firmware/` + `firmware/components/` (`aiot_safety`, `aiot_profile`, `aiot_manifest`, `aiot_cmd_router`, `aiot_lifecycle`, `aiot_hal`, `aiot_onboarding`)
   * **양산 신원 전략 (Option B):** 100% 단일 공용 공장 이미지 출하(`mfg_nvs` 공란) → `esp_read_mac(mac, ESP_MAC_EFUSE_FACTORY)` 기반 6바이트 MAC-48 `device_id` 자동 생성 → 최초 온라인 시 칩 내부 ECDSA P-256 키쌍 생성·CSR 동적 발급(`mfg_nvs` 영속 저장, Phase 3 구현 예정).
-  * **호스트 테스트 & 도구 검증:** `firmware/tests/run_host_tests.sh` (`gcc -Wall -Wextra -Werror -std=c11 -O2`, **6/6 PASS**, RFC 8032 Ed25519 TEST 1~3 + Python `sign_profile.py` 교차 검증 PASS), `gen_mfg_nvs.sh` 드라이런(`24,576 B` 생성 + 추적 경로 차단 가드 PASS).
-  * **실물 스모크 테스트 (`ESP32-C6FH4 rev v0.2`, 최종 PASS):** 4 MB 커스텀 파티션 9개 로드, `ota_0 (0x20000)` 부팅, `BASE MAC` ↔ `device_id=esp32c6-mini-9888e072e420` 일치, Manifest(`802 B`), **`Free heap: 452,772 B` (~442.2 KiB)** 기준선 실측, `GPIO15` LED 안전 `OFF` 유지 및 `TWDT` 리셋 `0`건. *(1차 테스트에서 `esp_efuse_mac_get_default()` 8바이트 EUI-64 버그 포착·수정 완료)*
-  * **빌드 결과 (정량 마진, 로컬 네이티브 `ESP-IDF v5.5.1`):** `aiot_base_firmware.bin` = **`0x2a140` bytes (172,352 B)** / `ota_0` 파티션 `0x1e0000` bytes (1,966,080 B) → **사용률 8.8%, 여유 `0x1b5ec0` bytes (1,793,728 B, 91.2% free / `idf.py` 표시 91%)**. 부트로더 `0x57e0` B (여유 `31%`), DIRAM `62,020 / 452,112 B (13.72%)`.
+  * **호스트 테스트 & 도구 검증:** `firmware/tests/run_host_tests.sh` (`gcc -Wall -Wextra -Werror -std=c11 -O2`, **7/7 PASS**, RFC 8032 Ed25519 + FSM/Claim 포함), `gen_mfg_nvs.sh` 드라이런(`24,576 B` + 경로 차단 가드 PASS).
+  * **Phase 2A 실물 검증 (`ESP32-C6FH4 rev v0.2`, 100% PASS):** `AIoT-C6-E420` Captive Portal → 2.4 GHz 공유기 STA 전환, Claim Code + 무CDN SVG QR 표시, 정확히 **15초 후** SoftAP/DNS 자동 종료(`free_heap = 297,216 ~ 298,160 B`, `largest_block = 262,144 ~ 270,336 B`), `10.000s` 자동 소등, `999s` 차단(`ERR_MAX_DURATION_EXCEEDED`), 내장 온도센서(`37.5 ~ 55.5 °C`), `BOOT` 짧게/3s(Wi-Fi 리셋)/10s(공장 초기화, `mfg_nvs` 보존) 및 `TWDT` 리셋 `0`건.
+  * **Phase 2A 빌드 결과 (정량 마진, 로컬 네이티브 `ESP-IDF v5.5.1`):** `aiot_base_firmware.bin` = **`0xd7750` bytes (882,512 B)** / `ota_0` 파티션 `0x1e0000` bytes (1,966,080 B) → **사용률 44.9%, 여유 `0x1088b0` bytes (1,083,568 B, 55.1% free / `idf.py` 표시 55%)**. 부트로더 `0x57e0` B (여유 `31%`), DIRAM `147,118 / 452,112 B (32.54%)`.
 * **Phase 0 검증 예제 (원형 보존):** `firmware/examples/esp32c6_led_dashboard/`
   * **안전 엔진:** `safety_engine.c` (순수 C11, 호스트 `gcc -Wall -Wextra -Werror` 단위 테스트 **6/6 통과**).
   * **온보딩:** SoftAP Captive Portal (`AIoT-C6-Setup`, `192.168.4.1`, UDP/53 DNS 리다이렉트, OS 프로브 302 리다이렉트, NVS 저장, 연결 15초 후 AP 자동 종료).
@@ -83,7 +85,8 @@
 
 1. [x] **실물 보드 LED 동작 및 회로도 확인:** ESP32-C6 Super Mini `GPIO15` LED 실물 정상 동작 및 회로도 기준 **`active_low: false` (Active HIGH)** 확정 완료 *(잔여 Captive Portal/타이머/차단/`BOOT` 실기 회귀는 Phase 2A 통합)*
 2. [x] **Phase 1 완료 (베이스 골격 & 서명 프로파일):** `firmware/`(ESP-IDF 공식 표준 루트) + `components/`(`aiot_safety`·`aiot_profile`·`aiot_manifest`·`aiot_cmd_router`), 4 MB A/B OTA `partitions.csv`, `hardware/profiles/esp32c6_supermini_v1.json`, `firmware/tools/` 구현 및 호스트/빌드 검증 완료 ([마스터 계획서](./261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md))
-3. [ ] **Phase 2A 착수 (FSM & SoftAP Captive Portal):** `aiot_lifecycle` 상태머신, `aiot_hal`(`GPIO15`, 내장 온도센서, `GPIO9 BOOT` 1회/3s/10s), SoftAP Captive Portal + 6자리 Claim Code·QR 표시 및 실물 회귀 테스트
-4. [ ] **Phase 2B~3 (Improv BLE & Outbound TLS MQTT):** NimBLE Improv BLE(완료 후 메모리 해제 `>= 120 KB`), mTLS MQTT + 자가 서술 Manifest + 내장 온도센서 텔레메트리 구현
-5. [ ] **Phase 4~5 (Cloud Remote MCP Gateway & 서명 OTA):** OAuth 2.1(PKCE) Streamable HTTP `/mcp` 10개 Tool 및 Gemini E2E 4종 검증, 서명 A/B OTA(60s 롤백) + 24h Soak Test
-6. [ ] **공용 레퍼런스 하드웨어 스펙:** DC 12V/24V 4채널 MOSFET + 센서 포트 3개 회로/BOM 초안 작성 (`hardware/`, Rule 07/10/11 적용)
+3. [x] **Phase 2A 완료 (FSM & SoftAP Captive Portal):** `aiot_lifecycle`, `aiot_hal`, `aiot_onboarding` 구현 및 실물 전 항목(Captive Portal + Claim Code/QR, 15s 종료, 힙 마진, 10s/999s 차단, `BOOT` 짧게/3s/10s 리셋) **100% PASS**
+4. [ ] **Phase 2B 착수 (다음 세션):** `aiot_onboarding` 내 **NimBLE Improv Wi-Fi via BLE** (공식 GATT UUID, `BOOT` 1회 클릭 60s 물리 인가, `Identify` 3회 점멸, 완료 후 `esp_bt_mem_release(ESP_BT_MODE_BLE)`) 구현 및 여유 힙(`>= 120 KB`) 실측
+5. [ ] **Phase 3 (Outbound TLS mTLS MQTT & Option B CSR):** 칩 내부 ECDSA P-256 키 생성·`provision/csr` 동적 발급, mTLS MQTT + Manifest + 내장 온도센서 텔레메트리 구현
+6. [ ] **Phase 4~5 (Cloud Remote MCP Gateway & 서명 OTA):** OAuth 2.1(PKCE) Streamable HTTP `/mcp` 10개 Tool 및 Gemini E2E 4종 검증, 서명 A/B OTA(60s 롤백) + 24h Soak Test
+7. [ ] **공용 레퍼런스 하드웨어 스펙:** DC 12V/24V 4채널 MOSFET + 센서 포트 3개 회로/BOM 초안 작성 (`hardware/`, Rule 07/10/11 적용)
