@@ -5,6 +5,42 @@
 
 ---
 
+## 📅 [2026-12-26] 세션 4 (14:13 ~ 14:20 KST)
+
+### 1. 작업 개요
+* **주요 목표:**
+  1. 원격 채팅(기획·작업지시서 발행) ↔ 로컬 Antigravity IDE(코딩·실물 검증) 2-Track 협업 흐름 확정
+  2. 이전 완료 작업(`Phase 0`: `ESP32-C6 Super Mini` 하드웨어 기본 검증)의 경량 **완료 기준서(`WO-000`, As-Built Baseline)** 소급 작성 및 SSOT 동기화
+
+---
+
+### 2. 세부 작업 및 검증 내역
+* **완료 기준서 작성 (Option C 채택, 중복 배제):**
+  * [261226-00_phase0_esp32c6_하드웨어_기본검증_완료기준서.md](./261226-00_phase0_esp32c6_하드웨어_기본검증_완료기준서.md) 신설 — 빌드/단위테스트 실측값, IDE 후속 실기 체크리스트(`active_low` 확정, Captive Portal, 10s/999s, `BOOT` 3s), Phase 1 인계 6대 불변 조건, 2-Track 작업지시서 운영 규칙 정리.
+  * `esp32c6_led_dashboard/README.md`와 중복되는 핀맵·API·빌드 설명은 상대경로 링크로 위임(Rule 08).
+* **SSOT 연쇄 동기화 (Rule 01/04/08):**
+  * `261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md` (`Rev 1.1`), `project_status.md` (`Rev 1.3`), `session_history.md` (세션 4 최상단), `README.md` 상호 참조 동기화.
+
+---
+
+### 3. 주요 산출물 목록
+| 파일 경로 | 설명 |
+| :--- | :--- |
+| [docs/261226-00_phase0_esp32c6_하드웨어_기본검증_완료기준서.md](./261226-00_phase0_esp32c6_하드웨어_기본검증_완료기준서.md) | `Rev 1.0` — `WO-000 / Phase 0` 하드웨어 기본 검증 완료 기준서 (As-Built) |
+| [docs/261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md](./261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md) | `Rev 1.1` — `261226-00` 상호 참조 추가 |
+| [docs/project_status.md](./project_status.md) | `Rev 1.3` — `WO-000` 기준서 반영 및 산출물 목록 동기화 |
+| [docs/session_history.md](./session_history.md) | 세션 4 최상단 추가 (역순) |
+| [README.md](../README.md) | 저장소 구조 트리에 `261226-00` 경로 추가 |
+
+---
+
+### 4. 다음 세션 시작 시 착수할 작업 (Next Action Items)
+- [ ] **1.** [IDE] `git pull origin main` 후 [261226-00](./261226-00_phase0_esp32c6_하드웨어_기본검증_완료기준서.md) 2.2절 실물 보드 체크 완료 및 확정 `active_low` 값 기록
+- [ ] **2.** [IDE] [261226-01](./261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md) Phase 1 착수 (`aiot_safety`·`aiot_profile`, 4 MB `partitions.csv`, `esp32c6_supermini_v1.json`)
+- [ ] **3.** [원격 기획] Phase 1 완료 리뷰 후 필요 시 Phase 2A/2B 상세 작업지시서 발행
+
+---
+
 ## 📅 [2026-12-26] 세션 3 (13:56 ~ 14:10 KST)
 
 ### 1. 작업 개요

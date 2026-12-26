@@ -10,6 +10,7 @@
 
 | 버전 (Rev) | 개정/수정 일자 | 작성자 / 부서 | 주요 변경 내역 (Change Description) |
 | :---: | :---: | :---: | :--- |
+| **Rev 1.3** | 2026-12-26 | AIoT Agent Platform Contributors | • Phase 0(`WO-000`) 하드웨어 기본 검증 완료 기준서([261226-00_phase0_esp32c6_하드웨어_기본검증_완료기준서.md](./261226-00_phase0_esp32c6_하드웨어_기본검증_완료기준서.md)) 소급 추가 및 원격 기획 ↔ IDE 구현 2-Track 기준선 동기화 |
 | **Rev 1.2** | 2026-12-26 | AIoT Agent Platform Contributors | • 실물 ESP32-C6 Super Mini `GPIO15` LED 정상 동작 확인 완료 반영<br/>• 공장출하 → Gemini 무선 연결·기능 탐색·제어·모니터링 전체 펌웨어 개발 계획서([261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md](./261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md)) 추가 및 Phase 1~5 로드맵 동기화 |
 | **Rev 1.1** | 2026-12-26 | AIoT Agent Platform Contributors | • 로컬 네이티브 ESP-IDF v5.5.1 빌드 실측 마진(`0xe4590` B / 여유 `10.8%`) 반영<br/>• 최신순 이력 관리 규칙(Rule 01/04), `spec-architecture.md`·`README.md` SSOT 동기화 및 로컬 환경(`scratch/`, `core.quotepath`) 초기화 완료 |
 | **Rev 1.0** | 2026-12-26 | AIoT Agent Platform Contributors | • 프로젝트 현황 SSOT 초기화<br/>• ESP32-C6 Super Mini LED 대시보드 검증 펌웨어(빌드/단위테스트 통과) 및 Gemini 제어 가이드 반영<br/>• AI 협업 3-Tier 표준 규칙 적용 기록 |
@@ -60,6 +61,7 @@
 | **협업 플레이북** | [AI_협업_표준_규칙_및_초기화_가이드.md](../AI_협업_표준_규칙_및_초기화_가이드.md) | AIoT 최적화 3-Tier 표준 가이드 |
 | **아키텍처 명세** | [docs/spec-architecture.md](./spec-architecture.md) | 3계층 허브리스 AIoT + Remote MCP 아키텍처 |
 | **기술 가이드** | [docs/guide-esp32c6-led-gemini-flow.md](./guide-esp32c6-led-gemini-flow.md) | ESP32-C6 Super Mini `GPIO15` LED → Gemini 제어 흐름 |
+| **Phase 0 완료 기준서 (WO-000)** | [docs/261226-00_phase0_esp32c6_하드웨어_기본검증_완료기준서.md](./261226-00_phase0_esp32c6_하드웨어_기본검증_완료기준서.md) | 하드웨어 기본 검증 완료 기준선(As-Built), IDE 후속 실기 체크 및 Phase 1 인계 불변 조건 |
 | **개발 계획서 (마스터)** | [docs/261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md](./261226-01_esp32c6_공장출하_제미나이_펌웨어_개발계획서.md) | 공장출하 → 무선 온보딩 → Gemini 기능 탐색·제어·모니터링·OTA 계획 (Phase 1~5) |
 | **검증 펌웨어** | [firmware/examples/esp32c6_led_dashboard/README.md](../firmware/examples/esp32c6_led_dashboard/README.md) | LED On/Off·극성·안전 차단·Captive Portal ESP-IDF 예제 |
 | **세션 이력** | [docs/session_history.md](./session_history.md) | 날짜/시간별 작업 히스토리 및 다음 과제 |
